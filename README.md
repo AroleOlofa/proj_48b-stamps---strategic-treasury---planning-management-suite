@@ -1,0 +1,2 @@
+# proj_48b-stamps---strategic-treasury---planning-management-suite
+STAMPS is a comprehensive planning and treasury tool that gives finance teams a single place to track cash and bank accounts, plan budgets and forecasts, and monitor financial performance against plan. It combines day-to-day treasury visibility (balances, transactions, cash flow) with forward-looking planning (budgets, scenarios, variance analysis)
