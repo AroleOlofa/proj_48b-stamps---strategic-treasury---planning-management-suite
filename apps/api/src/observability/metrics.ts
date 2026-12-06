@@ -7,14 +7,6 @@ export interface Metrics {
   handler: RequestHandler;
 }
 
-function routeLabel(req: Request): string {
-  const routePath: unknown = req.route?.path;
-  if (typeof routePath === 'string') {
-    return `${req.baseUrl}${routePath}`;
-  }
-  return 'unmatched';
-}
-
 export function createMetrics(): Metrics {
   const registry = new Registry();
   collectDefaultMetrics({ register: registry });
@@ -35,27 +27,23 @@ export function createMetrics(): Metrics {
   });
 
   const middleware: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
-    const stopTimer = requestDuration.startTimer();
+    const end = requestDuration.startTimer();
     res.on('finish', () => {
-      const labels = {
-        method: req.method,
-        route: routeLabel(req),
-        status: String(res.statusCode),
-      };
+      const route = req.route ? `${req.baseUrl}${String(req.route.path)}` : 'unmatched';
+      const labels = { method: req.method, route, status: String(res.statusCode) };
       requestsTotal.inc(labels);
-      stopTimer(labels);
+      end(labels);
     });
     next();
   };
 
-  const handler: RequestHandler = (_req, res, next) => {
-    registry
-      .metrics()
-      .then((body) => {
-        res.set('Content-Type', registry.contentType);
-        res.send(body);
-      })
-      .catch(next);
+  const handler: RequestHandler = async (_req, res, next) => {
+    try {
+      res.set('Content-Type', registry.contentType);
+      res.send(await registry.metrics());
+    } catch (err) {
+      next(err);
+    }
   };
 
   return { registry, middleware, handler };
