@@ -1,0 +1,1 @@
+{"files_created": ["package.json", "tsconfig.base.json", "eslint.config.js", ".prettierrc.json", ".editorconfig", ".env.example"], "files_modified": ["README.md"], "decisions": [{"what": "Did not modify .gitignore", "why": "Instructed to ignore .gitignore/setup changes"}], "tools_used": ["Bash"]}
